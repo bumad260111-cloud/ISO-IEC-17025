@@ -92,6 +92,7 @@ if "journal" not in st.session_state:
 if menu == "📋 Журнал ВЛКЯ":
     st.subheader("Журнал обліку внутрішньолабораторного контролю якості")
 
+    # Форма додавання запису
     with st.expander("➕ Додати новий запис ВЛКЯ"):
         with st.form("add_form"):
             col1, col2 = st.columns(2)
@@ -102,13 +103,13 @@ if menu == "📋 Журнал ВЛКЯ":
                     "Метод",
                     METHODS,
                     index=0,
-                    help="Оберіть міжнародний код та метод випробувань (UNODC Tech Code)"
+                    help="Оберіть метод випробувань"
                 )
                 case_val = st.text_input(
                     "№ провадження",
                     value="19/115/",
-                    placeholder="Наприклад: 19/115/8.6/1234 (або Б/Н / Плановий запуск)",
-                    help="Номер експертного провадження або зазначайте 'Плановий контрольний запуск'"
+                    placeholder="Наприклад: 19/115/8.6/1401 (або Б/Н / Плановий запуск)",
+                    help="Номер експертного провадження або 'Плановий запуск'"
                 )
                 exec_val = st.selectbox(
                     "Виконавець",
@@ -133,8 +134,8 @@ if menu == "📋 Журнал ВЛКЯ":
                 loc_val = st.text_input(
                     "Де фіксується",
                     value="Висновок експерта, Робочий журнал ВЛКЯ, АСУДЕУ",
-                    placeholder="Наприклад: Висновок експерта №1234 / Робочий журнал ВЛКЯ / АСУДЕУ / Доповідна",
-                    help="Документ або носій, де фізично чи електронно зберігаються первинні дані"
+                    placeholder="Наприклад: Висновок експерта №1234 / Робочий журнал ВЛКЯ / АСУДЕУ",
+                    help="Документ або носій, де зберігаються первинні дані"
                 )
 
             submitted = st.form_submit_button("Зберегти запис")
@@ -151,6 +152,24 @@ if menu == "📋 Журнал ВЛКЯ":
                     "Де фіксується": loc_val
                 })
                 st.success("Запис успішно додано!")
+
+    # Блок видалення запису
+    with st.expander("🗑️ Видалити запис з журналу"):
+        if st.session_state.journal:
+            # Створюємо список рядків для вибору запису на видалення
+            options_to_delete = [
+                f"Індекс {i} | {item.get('Дата', '')} | {item.get('№ провадження', '')} | {item.get('Об\'єкт / СЗ', '')}"
+                for i, item in enumerate(st.session_state.journal)
+            ]
+            selected_to_delete = st.selectbox("Оберіть запис для видалення:", options_to_delete)
+            
+            if st.button("🗑️ Підтвердити видалення обраного запису"):
+                index_to_del = int(selected_to_delete.split(" | ")[0].replace("Індекс ", ""))
+                deleted_item = st.session_state.journal.pop(index_to_del)
+                st.success(f"Запис '{deleted_item.get('№ провадження', '')}' успішно видалено!")
+                st.rerun()
+        else:
+            st.info("Журнал порожній, немає записів для видалення.")
 
     df = pd.DataFrame(st.session_state.journal)
     st.dataframe(df, use_container_width=True)
