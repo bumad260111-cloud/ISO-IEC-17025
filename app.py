@@ -1,6 +1,9 @@
 import streamlit as st
 import pandas as pd
 from datetime import datetime
+import os
+
+JOURNAL_FILE = "journal_vlkya.csv"
 
 st.set_page_config(page_title="ВЛКЯ ВДМРВ (ISO 17025)", layout="wide", page_icon="🔬")
 
@@ -69,28 +72,55 @@ EXPERTS = [
     "Завальницька Ірина"
 ]
 
+DEFAULT_JOURNAL = [
+    {
+        "Дата": "2026-10-14",
+        "Спеціальність": "8.6 Дослідження НЗПРАП; 8.15 дослідження СОР",
+        "Метод": "ГХ-МС",
+        "№ провадження": "19/115/8.6/1234",
+        "Об'єкт / СЗ": "СЗ амфетаміну (паспорт № 45/26)",
+        "Виконавець": "Музика Н.В.",
+        "Результат": "Tr ± 0.05 хв, Match > 900",
+        "Статус": "Відповідає",
+        "Де фіксується": "Висновок експерта № 1234"
+    }
+]
+
+
+def load_journal():
+    """Завантажує журнал із CSV-файлу, якщо він існує, або повертає початкові дані."""
+    if os.path.exists(JOURNAL_FILE):
+        try:
+            df_loaded = pd.read_csv(JOURNAL_FILE, dtype=str).fillna("")
+            if not df_loaded.empty:
+                return df_loaded.to_dict(orient="records")
+        except Exception as e:
+            st.warning(f"Не вдалося прочитати {JOURNAL_FILE}: {e}")
+    return [dict(row) for row in DEFAULT_JOURNAL]
+
+
+def save_journal(records):
+    """Зберігає поточний список записів журналу у CSV-файл."""
+    try:
+        df_to_save = pd.DataFrame(records)
+        df_to_save.to_csv(JOURNAL_FILE, index=False, encoding="utf-8-sig")
+    except Exception as e:
+        st.error(f"Помилка збереження файлу {JOURNAL_FILE}: {e}")
+
+
 menu = st.sidebar.radio(
     "Навігація",
     ["📋 Журнал ВЛКЯ", "📝 Текст до Висновку експерта", "⚠️ Доповідна записка (Відхилення)"]
 )
 
 if "journal" not in st.session_state:
-    st.session_state.journal = [
-        {
-            "Дата": "2026-10-14",
-            "Спеціальність": "8.6 Дослідження НЗПРАП; 8.15 дослідження СОР",
-            "Метод": "ГХ-МС",
-            "№ провадження": "19/115/8.6/1234",
-            "Об'єкт / СЗ": "СЗ амфетаміну (паспорт № 45/26)",
-            "Виконавець": "Музика Н.В.",
-            "Результат": "Tr ± 0.05 хв, Match > 900",
-            "Статус": "Відповідає",
-            "Де фіксується": "Висновок експерта № 1234"
-        }
-    ]
+    st.session_state.journal = load_journal()
+    if not os.path.exists(JOURNAL_FILE):
+        save_journal(st.session_state.journal)
 
 if menu == "📋 Журнал ВЛКЯ":
     st.subheader("Журнал обліку внутрішньолабораторного контролю якості")
+    st.caption(f"Файл автозбереження: `{JOURNAL_FILE}`")
 
     # Форма додавання запису
     with st.expander("➕ Додати новий запис ВЛКЯ"):
@@ -151,7 +181,8 @@ if menu == "📋 Журнал ВЛКЯ":
                     "Статус": status_val,
                     "Де фіксується": loc_val
                 })
-                st.success("Запис успішно додано!")
+                save_journal(st.session_state.journal)
+                st.success("Запис успішно додано та збережено у файл!")
 
     # Блок видалення запису
     with st.expander("🗑️ Видалити запис з журналу"):
@@ -168,7 +199,8 @@ if menu == "📋 Журнал ВЛКЯ":
                 if pin_input == "1982":
                     index_to_del = int(selected_to_delete.split(" | ")[0].replace("Індекс ", ""))
                     deleted_item = st.session_state.journal.pop(index_to_del)
-                    st.success(f"Запис '{deleted_item.get('№ провадження', '')}' успішно видалено!")
+                    save_journal(st.session_state.journal)
+                    st.success(f"Запис '{deleted_item.get('№ провадження', '')}' успішно видалено та оновлено файл!")
                     st.rerun()
                 else:
                     st.error("❌ Невірний пароль! Видалення скасовано.")
