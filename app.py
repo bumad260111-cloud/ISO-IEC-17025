@@ -30,6 +30,27 @@ SPECIALTIES = [
     "8.3 Дослідження волокнистих матеріалів і виробів з них"
 ]
 
+METHODS = [
+    "Газова хромато-мас-спектрометрія (Gas chromatography with mass spectrometry)",
+    "ІЧ-Фурьє спектрометрія (Fourier transform infrared spectrometry)",
+    "Газова хроматографія з полуменево-іонизаційним детектором (Gas chromatography with flame ionization detection)",
+    "Тонкошарова хроматографія (Thin layer chromatography)",
+    "Капельні/кольорові реакції (Colour test)",
+    "Імунохроматографічний аналіз (Immunoassay-based handheld diagnostic techniques)",
+    "Рідинна хроматографія з УФ-детектуванням (Liquid chromatography with ultraviolet detection)",
+    "Газова хроматографія з азотно-фосфорним детектором (Gas chromatography with nitrogen-phosphorous detection)",
+    "Газова хроматографія з ІЧ-детектором (Gas chromatography with infrared detection)",
+    "Спектрофотометрія у видимій та УФ-областях (Spectrophotometry (visible, UV))",
+    "Спектроскопія ядерного магнітного резонансу (Nuclear magnetic resonance spectroscopy)",
+    "Мікрокристалоскопічний аналіз (Microcrystal test)",
+    "Рідинна хромато-мас-спектрометрія (Liquid chromatography with mass spectrometry)",
+    "Рідинна хромато-тандемна мас-спектрометрія (Liquid chromatography with tandem mass spectrometry)",
+    "Капілярний електрофорез (Capillary electrophoresis)",
+    "Раманівська спектроскопія (Raman spectroscopy)",
+    "Спектрометрія рухливості іонів (Ion mobility spectrometry)",
+    "Інші методи (Others (specify))"
+]
+
 EXPERTS = [
     "Заноха Олександр",
     "Будак Євгеній",
@@ -77,11 +98,11 @@ if menu == "📋 Журнал ВЛКЯ":
             with col1:
                 date_val = st.date_input("Дата", datetime.now(), help="Оберіть дату проведення контролю ВЛКЯ")
                 spec_val = st.selectbox("Спеціальність", SPECIALTIES, help="Оберіть напрямок досліджень за сферою акредитації")
-                method_val = st.text_input(
+                method_val = st.selectbox(
                     "Метод",
-                    value="ГХ-МС",
-                    placeholder="Наприклад: ГХ-МС, ІЧ-спектрометрія, РФА, Дублювання",
-                    help="Метод випробувань або спосіб проведення ВЛКЯ"
+                    METHODS,
+                    index=0,
+                    help="Оберіть міжнародний код та метод випробувань (UNODC Tech Code)"
                 )
                 case_val = st.text_input(
                     "№ провадження",
