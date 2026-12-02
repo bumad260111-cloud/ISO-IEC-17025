@@ -162,12 +162,16 @@ if menu == "📋 Журнал ВЛКЯ":
                 for i, item in enumerate(st.session_state.journal)
             ]
             selected_to_delete = st.selectbox("Оберіть запис для видалення:", options_to_delete)
+            pin_input = st.text_input("Введіть пароль підтвердження видалення:", type="password", key="delete_pin")
             
             if st.button("🗑️ Підтвердити видалення обраного запису"):
-                index_to_del = int(selected_to_delete.split(" | ")[0].replace("Індекс ", ""))
-                deleted_item = st.session_state.journal.pop(index_to_del)
-                st.success(f"Запис '{deleted_item.get('№ провадження', '')}' успішно видалено!")
-                st.rerun()
+                if pin_input == "1982":
+                    index_to_del = int(selected_to_delete.split(" | ")[0].replace("Індекс ", ""))
+                    deleted_item = st.session_state.journal.pop(index_to_del)
+                    st.success(f"Запис '{deleted_item.get('№ провадження', '')}' успішно видалено!")
+                    st.rerun()
+                else:
+                    st.error("❌ Невірний пароль! Видалення скасовано.")
         else:
             st.info("Журнал порожній, немає записів для видалення.")
 
